@@ -1,0 +1,32 @@
+schema: spec-driven
+
+githubCopilot:
+  cloudAgent: true
+
+context: |
+  Project: Noas (noas/framework)
+  Architecture: Read ARCHITECTURE.md for component ownership, dependency boundaries, and the worker lifecycle.
+  Purpose: Zero-dependency, zero-magic, API-first PHP 8.4–8.6 micro-framework inspired by the original 2005 Noas PHP project. Designed for FrankenPHP persistent worker mode, end-to-end TypeScript contract synchronization, and native AI agent tooling via the Model Context Protocol (MCP).
+  Tech Stack:
+    - Language: PHP 8.4+ (^8.4, tested on 8.4, 8.5, and 8.6) with declare(strict_types=1);, final readonly classes, native PHP 8 Attributes, and Reflection.
+    - Runtime: FrankenPHP (Worker mode) and standard PHP-FPM/CLI.
+    - Dependencies: Strictly 0 external Composer packages in require (only php: ^8.4, ext-json, ext-mbstring).
+    - Testing & QA: Native PHP assertions in tests/Unit and tests/Integration (aggregated by tests/run.php), PHPStan (level max), GitHub Actions CI matrix (8.4 / 8.5 / 8.6), CodeQL, Trivy.
+  Core Principles:
+    1. Zero External Dependencies: Never add third-party Composer packages to noas/framework. Any integration requiring external libraries belongs in a separate noas/* package.
+    2. PHP 8.4–8.6 Compatibility: Keep core syntax compatible with PHP 8.4 while ensuring clean execution on PHP 8.5 and 8.6 (avoid global symbol collisions such as StreamPollHandle; keep everything in the Noas\ namespace).
+    3. Zero Magic ("Code as Truth"): No __call/__get magic methods, no static facades, no YAML/XML app config files. Everything must be explicit via PHP Attributes (#[Route], #[Body], #[Query], #[McpTool], #[UseMiddleware], #[AuthUser]).
+    4. Stateless Worker Safety: The app boots once in memory under FrankenPHP. Never store per-request state in static properties without guaranteed cleanup in a finally block.
+    5. 1 DTO = 3 Synchronized Outputs: Any change to DTO hydration or Attributes must preserve parity across REST dispatch (Router.php), live TypeScript generation (SchemaGen.php -> /api/_types.ts), and MCP JSON-RPC 2.0 tool schemas (McpServer.php -> POST /mcp).
+    6. Minimalist Core Footprint: Keep the entire src/ core readable, explicit, and under ~800 lines of code.
+
+rules:
+  proposal:
+    - Reject any third-party Composer package dependency in require.
+    - Verify compatibility with FrankenPHP stateless worker mode (no cross-request memory/state leaks).
+    - Keep proposals concise and aligned with the ~800-line core footprint goal.
+  specs:
+    - Explicitly specify how any DTO or Attribute change affects all 3 outputs (REST Router, TypeScript SchemaGen, and MCP Server).
+    - Include edge-case scenarios for malformed JSON, missing headers, or invalid types.
+  tasks:
+    - Every feature or bugfix task list must end with adding focused native PHP assert() tests to the appropriate tests/Unit or tests/Integration suite and running composer ci (lint + phpstan max + tests).

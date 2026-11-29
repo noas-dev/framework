@@ -1,0 +1,18 @@
+# Composer
+/vendor/
+/composer.lock
+
+# Test and analysis caches
+/.phpunit.cache/
+/.php-cs-fixer.cache
+/.phpstan/
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Editor and operating system files
+.idea/
+.DS_Store
+Thumbs.db

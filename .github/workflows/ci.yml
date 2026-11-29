@@ -1,0 +1,65 @@
+name: Noas CI & Security
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Exécute un scan de sécurité chaque lundi matin
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  tests-and-phpstan:
+    name: PHP ${{ matrix.php-version }} Tests & Static Analysis
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['8.4', '8.5', '8.6']
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP ${{ matrix.php-version }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+          extensions: json, mbstring, curl, pdo, pdo_sqlite, apcu
+          tools: phpstan
+          ini-values: apc.enable_cli=1, zend.assertions=1, assert.exception=1
+          coverage: none
+
+      - name: Validate composer.json
+        run: composer validate --strict
+
+      - name: Install dev dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Dump Composer Autoloader
+        run: composer dump-autoload --optimize --strict-psr
+
+      - name: Run Linter & Native Tests
+        run: composer ci
+
+      - name: Run PHPStan (Max Level)
+        run: phpstan analyse src tests --level=max --no-progress
+
+  security-codeql:
+    name: GitHub CodeQL SAST
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: actions
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+

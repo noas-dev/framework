@@ -1,0 +1,29 @@
+{
+    "name": "noas/framework",
+    "description": "The zero-magic, API-first PHP 8.4+ micro-framework built for FrankenPHP, TypeScript, and MCP.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["framework", "micro-framework", "api", "frankenphp", "typescript", "mcp", "opentelemetry", "php84"],
+    "homepage": "https://github.com",
+    "require": {
+        "php": "^8.4",
+        "ext-json": "*",
+        "ext-mbstring": "*"
+    },
+    "suggest": {
+        "ext-apcu": "Required for high-speed in-memory rate limiting under FrankenPHP worker mode.",
+        "ext-pdo": "Recommended for lightweight, zero-ORM database queries with automatic OpenTelemetry tracing."
+    },
+    "autoload": {
+        "psr-4": {
+            "Noas\\": "src/"
+        }
+    },
+    "scripts": {
+        "test": "php -d zend.assertions=1 -d assert.exception=1 tests/run.php",
+        "lint": "find src tests -name '*.php' -print0 | xargs -0 -n1 php -l",
+        "stan": "phpstan analyse --no-progress",
+        "ci": ["@lint", "@stan", "@test"]
+    },
+    "minimum-stability": "stable"
+}
